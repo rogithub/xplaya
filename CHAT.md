@@ -262,10 +262,9 @@ la caja; ✓✓ azules, que alguien lo leyó.
 
 1. Diseño — hecho (19 nov 2026).
 2. Base — hecho y probado en producción (19 nov 2026): tabla, stream `CHAT`, permisos de NATS,
-   bucket `papeleria-chat`, xplaya guarda lo que llega al stream. Prueba: `xplaya-chat/probar-chat.sh`.
+   bucket `papeleria-chat`, xplaya guarda lo que llega al stream.
 3. a) Chat de texto en la app — hecho y probado en producción (19 nov 2026) con los clientes
-   de `CHAT_CLIENTES_PRUEBA`. Prueba: `xplaya-chat/contestar-como-caja.sh` (contesta como la
-   caja) y `clientes-prueba.sql`. b) Archivos, voz y tarjetas — hecho y probado en producción (19 nov 2026):
+   de `CHAT_CLIENTES_PRUEBA`. b) Archivos, voz y tarjetas — hecho y probado en producción (19 nov 2026):
    foto, video, PDF, Word, nota de voz, tarjetas, carrito y compartir desde Android. Para que
    salga en el menú de compartir hubo que reinstalar la app (Android guardaba el manifest viejo).
 4. (unida a 3b)
@@ -320,14 +319,14 @@ la caja; ✓✓ azules, que alguien lo leyó.
 
 ## Etapa 2 en el cluster
 
-Scripts en el share (`/home/ro/srv/share/xplaya-chat/`), en curicaueri:
+Scripts en `k3s-manifests/scripts/`, se corren en curicaueri (`bash ~/puente/x.sh`):
 
-- `entregado-chat-nats.sh` (etapa 9): agrega `chat.*.*.entregado` al stream `CHAT`, sin reiniciar
+- `entregado-chat-nats.sh` (etapa 9; sigue en el share, `xplaya-chat/`): agrega `chat.*.*.entregado` al stream `CHAT`, sin reiniciar
   NATS ni tocar permisos.
 - `crear-chat-nats.sh`: después de que ArgoCD sincronice los permisos, reinicia NATS y crea el
   stream y el consumer.
-- `chat-minio.sh`: crea el bucket `papeleria-chat` con borrado a 90 días y amplía la política
-  `xplaya-impresiones`.
+- `minio-xplaya.sh`: crea los buckets de xplaya (`papeleria-chat` con borrado a 90 días) y la
+  política `xplaya-impresiones` completa.
 
 ```
 # Lo que crea crear-chat-nats.sh (usuario ro)

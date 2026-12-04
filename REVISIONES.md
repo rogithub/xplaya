@@ -4,6 +4,18 @@ Bitácora de cambios paso a paso. Las entradas más recientes van arriba.
 
 ---
 
+## Documentación: los scripts de producción están en k3s-manifests (2026-12-04)
+
+Solo documentación. Los scripts de NATS, MinIO y secretos pasaron del share a
+`k3s-manifests/scripts/`.
+
+- `CLAUDE.md`: las variables de MinIO y Fotos apuntan a `minio-xplaya.sh` (los cuatro buckets, sus
+  vencimientos y la política) y a `sellar-fotos-xplaya.sh`.
+- `CHAT.md`: lo mismo para la etapa 2 en el cluster, y se quitan las menciones a los scripts de
+  prueba. `entregado-chat-nats.sh` sigue en el share.
+
+---
+
 ## Preguntas frecuentes y llms.txt: envíos a domicilio en Playa (2026-11-28)
 
 Antes de construir algo en la app, se mide si hay demanda de envíos (`ENVIOS.md`).
