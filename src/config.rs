@@ -16,6 +16,9 @@ pub struct Config {
     /// Token del kiosko de la tienda (`routes/kiosko.rs`). Vacío: el kiosko está apagado.
     /// Firma también los QR de 30 s, así que nadie fuera puede generar uno válido.
     pub kiosko_token: String,
+    /// Token de la API "mostrar en el kiosko" (`routes/kiosko_mostrar.rs`), aparte del de la
+    /// pantalla: el del kiosko firma los QR. Vacío: la API está apagada.
+    pub kiosko_api_token: String,
     /// Código de tienda del Perfil de Negocio de Google (feed de inventario local).
     /// Sin él, `/feeds/google-local.xml` responde 404.
     pub google_store_code: Option<String>,
@@ -66,6 +69,7 @@ impl Config {
             passkey_rp_id: std::env::var("PASSKEY_RP_ID")
                 .unwrap_or_else(|_| "xplaya.com".to_string()),
             kiosko_token: std::env::var("KIOSKO_TOKEN").unwrap_or_default().trim().to_string(),
+            kiosko_api_token: std::env::var("KIOSKO_API_TOKEN").unwrap_or_default().trim().to_string(),
             google_store_code: std::env::var("GOOGLE_STORE_CODE")
                 .ok()
                 .map(|s| s.trim().to_string())

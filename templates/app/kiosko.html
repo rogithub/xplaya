@@ -10,6 +10,8 @@
   a un cliente). Lógica en `kioskoPantalla` (static/app/app.js).
 #}
 {% block title %}Kiosko — Papelería xplaya{% endblock %}
+{# Para "Mostrar en el kiosko": arma la hoja con su orilla y su giro (kioskoMostrar en app.js). #}
+{% block scripts %}<script defer src="{{ estatico("app/hoja.js") }}"></script>{% endblock %}
 {% block content %}
 <div class="kiosko" x-data="kioskoPantalla()" @pointerdown="actividad()" data-version="{{ version_paginas }}">
 
@@ -274,9 +276,7 @@
      papelería, encima de todo. Se quita con "Cerrar", desde la PC o sola a los 3 minutos.
      Lógica en `kioskoMostrar` (app.js). ── #}
 <div class="kiosko-mostrar" x-data="kioskoMostrar()" x-show="id" x-cloak role="dialog" aria-label="Vista de un documento">
-    <template x-if="id">
-        <img :src="'/kiosko/mostrar/imagen/' + id" alt="Página del documento">
-    </template>
+    <canvas x-ref="lienzo" role="img" aria-label="Página del documento"></canvas>
     <button type="button" class="kiosko-mostrar-cerrar" @click="cerrar()">✕ Cerrar</button>
 </div>
 {% endblock %}

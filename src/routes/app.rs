@@ -113,6 +113,10 @@ pub fn router() -> Router<AppState> {
                 .post(kiosko_mostrar::subir)
                 .layer(DefaultBodyLimit::max(kiosko_mostrar::MAX_BYTES + 512 * 1024)),
         )
+        .route(
+            "/kiosko/mostrar/pdf",
+            post(kiosko_mostrar::subir_pdf).layer(DefaultBodyLimit::max(kiosko_mostrar::MAX_PDF_BYTES + 512 * 1024)),
+        )
         .route("/kiosko/mostrar/quitar", post(kiosko_mostrar::quitar))
         .route("/kiosko/mostrar/eventos", get(kiosko_mostrar::eventos))
         .route("/kiosko/mostrar/imagen/{id}", get(kiosko_mostrar::imagen))

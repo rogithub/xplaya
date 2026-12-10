@@ -4,6 +4,32 @@ Bitácora de cambios paso a paso. Las entradas más recientes van arriba.
 
 ---
 
+## Kiosko: API para mostrar un PDF desde el agente del POS (2026-12-10)
+
+`POST /kiosko/mostrar/pdf` recibe el PDF y lo pone en el kiosko, para que el agente del POS lo
+haga solo con `curl`:
+
+```bash
+curl -H "Authorization: Bearer $KIOSKO_API_TOKEN" -F archivo=@invitacion.pdf \
+     -F pagina=1 -F giro=0 -F orilla=true https://app.xplaya.com/kiosko/mostrar/pdf
+# → {"pagina":1,"paginas":3,"hoja":"Carta · 216 × 279 mm","conocida":true,"segundos":180}
+curl -X POST -H "Authorization: Bearer $KIOSKO_API_TOKEN" https://app.xplaya.com/kiosko/mostrar/quitar
+```
+
+- `src/routes/kiosko_mostrar.rs`: `subir_pdf` con su token (`KIOSKO_API_TOKEN`, aparte del del
+  kiosko). `pdfinfo` da páginas, medidas y `/Rotate`; `pdftoppm` hace el JPEG a la resolución que
+  llena la pantalla. Corren con `tokio::process` sobre un temporal, con 30 s de tope. Los errores
+  van en JSON para el agente (contraseña, página que no existe, giro inválido). `quitar` acepta
+  la cookie o el token. `tamano` y `HOJAS` pasan al servidor (la PC las recibe en la plantilla).
+- **Un solo dibujo:** el kiosko ya no recibe la hoja armada. Llega la página limpia y derecha con
+  su `forma` (tamaño en puntos, giro, orilla), y `static/app/hoja.js` (`Hoja.componer`) le pone
+  la orilla, la leyenda y el giro, en la vista previa de la PC y en el kiosko.
+- `Containerfile`: `poppler-utils` en la imagen final.
+- `k3s-manifests`: `KIOSKO_API_TOKEN` en el deployment (Secret `xplaya-kiosko-api`, opcional) y
+  `scripts/sellar-kiosko-api-xplaya.sh`.
+
+---
+
 ## Kiosko: marcar la orilla que no se imprime y el tamaño de la hoja (2026-12-10)
 
 Los clientes preguntaban por qué su PDF "a todo color hasta la orilla" salía con un marco blanco.

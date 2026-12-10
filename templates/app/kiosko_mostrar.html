@@ -7,9 +7,12 @@
   Lógica en `kioskoMostrarPc` (static/app/kiosko_mostrar.js).
 #}
 {% block title %}Mostrar en el kiosko — Papelería xplaya{% endblock %}
-{% block scripts %}<script defer src="{{ estatico("app/kiosko_mostrar.js") }}"></script>{% endblock %}
+{% block scripts %}
+<script defer src="{{ estatico("app/hoja.js") }}"></script>
+<script defer src="{{ estatico("app/kiosko_mostrar.js") }}"></script>
+{% endblock %}
 {% block content %}
-<div class="kmo" x-data="kioskoMostrarPc({{ max_mb }})"
+<div class="kmo" x-data='kioskoMostrarPc({{ max_mb }}, {{ hojas | tojson }})'
      @dragover.prevent="encima = true" @dragleave.prevent="encima = false" @drop.prevent="soltar($event)">
 
     <header class="app-top">

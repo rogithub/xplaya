@@ -876,22 +876,31 @@ document.addEventListener('alpine:init', () => {
 document.addEventListener('alpine:init', () => {
     // Franja derecha del kiosko (kiosko.html): los anuncios aprobados, uno cada 10 s, y al final
     // de la vuelta la invitación a poner el suyo (i === anuncios.length). Pide la lista cada 2 min.
-    // "Mostrar en el kiosko" (routes/kiosko_mostrar.rs): la PC de la papelería manda la página de
-    // un PDF y aquí sale encima de todo. `mostrar` trae cuántos ms le quedan; `quitar`, que ya no.
-    // "Cerrar" la quita solo de esta pantalla. EventSource se reconecta solo si se corta.
+    // "Mostrar en el kiosko" (routes/kiosko_mostrar.rs): la página de un PDF que mandó la PC de
+    // la papelería o el agente del POS, encima de todo. `mostrar` trae la imagen (limpia y derecha),
+    // cómo armarla (`forma`, para Hoja.componer de hoja.js) y cuántos ms le quedan; `quitar`, que
+    // ya no. "Cerrar" la quita solo de esta pantalla. EventSource se reconecta solo si se corta.
     Alpine.data('kioskoMostrar', () => ({
         id: null,
         reloj: null,
 
         init() {
             const fuente = new EventSource('/kiosko/mostrar/eventos');
-            fuente.addEventListener('mostrar', (e) => {
-                const { id, ms } = JSON.parse(e.data);
-                this.id = id;
-                clearTimeout(this.reloj);
-                this.reloj = setTimeout(() => this.cerrar(), ms);
-            });
+            fuente.addEventListener('mostrar', (e) => this.mostrar(JSON.parse(e.data)));
             fuente.addEventListener('quitar', () => this.cerrar());
+        },
+        async mostrar({ id, ms, hoja, forma }) {
+            const img = new Image();
+            img.src = '/kiosko/mostrar/imagen/' + id;
+            try {
+                await img.decode();
+            } catch {
+                return;   // ya la cambiaron o la quitaron
+            }
+            Hoja.componer(this.$refs.lienzo, img, forma, hoja);
+            this.id = id;
+            clearTimeout(this.reloj);
+            this.reloj = setTimeout(() => this.cerrar(), ms);
         },
         cerrar() {
             clearTimeout(this.reloj);

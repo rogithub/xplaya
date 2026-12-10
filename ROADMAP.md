@@ -80,7 +80,8 @@ Diseño completo en `APP_MONEDERO.md`. Se trabaja en la rama `develop`.
   una página y si sale horizontal o girada (↻/↺, para ver la Elo de lado), y el kiosko la enseña
   a toda la pantalla al instante (SSE), con "Cerrar" y 3 minutos de tope. Raya en rojo los 5 mm de
   orilla que las impresoras de la tienda no imprimen y dice el tamaño de la hoja (aviso si no es
-  carta, oficio, tabloide ni A4).
+  carta, oficio, tabloide ni A4). También por API (`POST /kiosko/mostrar/pdf`, con su propio
+  token) para el agente del POS.
 - ✅ **Videos de TikTok incrustados** (2026-11-13) en el kiosko y en la página del producto; el POS
   ya solo acepta ligas de TikTok y guarda la completa.
 - Imprimir: se descartó un flujo propio en imagina (subir archivos, acomodar fotos, Word a PDF):
