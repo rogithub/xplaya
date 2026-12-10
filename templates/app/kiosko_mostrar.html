@@ -38,14 +38,26 @@
             <button type="button" class="btn-sec" :class="giro === 90 && 'activo'" @click="girar(90)" :aria-checked="giro === 90" role="radio">↻ Vertical</button>
             <button type="button" class="btn-sec" :class="giro === 270 && 'activo'" @click="girar(270)" :aria-checked="giro === 270" role="radio">↺ Vertical</button>
         </div>
+        {# Las impresoras de la tienda no imprimen los últimos 3 a 5 mm de cada orilla. #}
+        <label class="kmo-grupo kmo-orilla">
+            <input type="checkbox" :checked="orilla" @change="cambiarOrilla()">
+            Marcar lo que no se imprime (5 mm)
+        </label>
     </div>
+
+    {# Tamaño de la página que se ve, leído del PDF. Si no es una de las hojas de la tienda, el
+       aviso es solo para quien lo manda (no sale en el kiosko). #}
+    <p class="kmo-tamano" x-show="tamano" x-cloak>Hoja: <b x-text="tamano?.texto"></b></p>
+    <p class="alerta" role="alert" x-show="tamano && !tamano.conocida" x-cloak>
+        Este PDF no es carta, oficio, tabloide ni A4: revisa el tamaño antes de imprimir.
+    </p>
 
     {# Como la Elo: 16:9. El canvas es la imagen que se manda. #}
     <div class="kmo-elo" x-show="paginas" x-cloak>
         <canvas x-ref="lienzo"></canvas>
         <p class="kmo-pintando" x-show="pintando">Preparando…</p>
     </div>
-    <p class="inicio-nota" x-show="paginas" x-cloak>Así se verá en la pantalla del kiosko. Vertical: la hoja sale girada, para ver la Elo de lado.</p>
+    <p class="inicio-nota" x-show="paginas" x-cloak>Así se verá en la pantalla del kiosko. Vertical: la hoja sale girada, para ver la Elo de lado. Lo rayado en rojo es la orilla que las impresoras de la tienda no imprimen.</p>
 
     <div class="kmo-acciones" x-show="paginas" x-cloak>
         <button type="button" class="btn-qr" @click="mostrar()" :disabled="enviando || pintando">

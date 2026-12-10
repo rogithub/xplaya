@@ -4,6 +4,24 @@ Bitácora de cambios paso a paso. Las entradas más recientes van arriba.
 
 ---
 
+## Kiosko: marcar la orilla que no se imprime y el tamaño de la hoja (2026-12-10)
+
+Los clientes preguntaban por qué su PDF "a todo color hasta la orilla" salía con un marco blanco.
+La prueba de márgenes de las cuatro impresoras (R1, R2, K1, K2) dio 3 a 5 mm según la orilla.
+
+- `static/app/kiosko_mostrar.js`: casilla "Marcar lo que no se imprime (5 mm)", activada de
+  inicio. `marcarOrilla` raya en rojo los 5 mm de cada orilla (un `Path2D` con dos rectángulos y
+  la regla `evenodd` deja solo el marco) y agrega abajo una tira con la leyenda. La hoja se arma
+  derecha en un canvas aparte y se gira completa al final, para que la leyenda gire con ella.
+- `tamanoHoja` lee el tamaño de la página del PDF (pt → mm) y lo compara con las hojas de la
+  tienda (`HOJAS`: carta, oficio mexicano, tabloide, A4; ±2 mm, derecha o acostada). Sale en la
+  página de la PC ("Hoja: Carta · 216 × 279 mm") y en la leyenda del kiosko. Si no es ninguna,
+  la PC avisa que se revise el tamaño. No hay selector de hoja: el PDF que se muestra es el que la
+  tienda ya ajustó, así que su tamaño es el de la hoja en que se imprime.
+- `templates/app/kiosko_mostrar.html`, `static/css/app.css`: la casilla, el tamaño y el aviso.
+
+---
+
 ## Kiosko: mostrar una página de un PDF desde la PC (2026-12-10)
 
 Para enseñarle a un cliente cómo se vería su PDF antes de imprimirlo.

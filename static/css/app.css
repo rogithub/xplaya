@@ -2688,3 +2688,6 @@ body:has(.app-nav) .app { padding-bottom: calc(96px + env(safe-area-inset-bottom
 }
 .kmo-acciones { display: flex; gap: 12px; margin-top: 14px; }
 .kmo-acciones > * { flex: 1; }
+.kmo-orilla { cursor: pointer; font-weight: 600; }
+.kmo-orilla input { width: 20px; height: 20px; accent-color: var(--accent); }
+.kmo-tamano { margin: 0 0 10px; }
