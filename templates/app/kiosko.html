@@ -269,4 +269,14 @@
         </div>
     </template>
 </aside>
+
+{# ── "Mostrar en el kiosko" (routes/kiosko_mostrar.rs): la página de un PDF que mandó la PC de la
+     papelería, encima de todo. Se quita con "Cerrar", desde la PC o sola a los 3 minutos.
+     Lógica en `kioskoMostrar` (app.js). ── #}
+<div class="kiosko-mostrar" x-data="kioskoMostrar()" x-show="id" x-cloak role="dialog" aria-label="Vista de un documento">
+    <template x-if="id">
+        <img :src="'/kiosko/mostrar/imagen/' + id" alt="Página del documento">
+    </template>
+    <button type="button" class="kiosko-mostrar-cerrar" @click="cerrar()">✕ Cerrar</button>
+</div>
 {% endblock %}

@@ -1,0 +1,58 @@
+{% extends "app/base.html" %}
+{#
+  "Mostrar en el kiosko" (routes/kiosko_mostrar.rs), en la PC de la papelería: se arrastra un PDF,
+  se elige la página y cómo se ve (horizontal o girada para la Elo de lado) y se manda a la
+  pantalla del kiosko. La página se vuelve imagen aquí, con pdf.js: el PDF no sale de esta PC.
+  La vista previa es un cuadro 16:9 como la Elo: lo que se ve ahí es lo que sale en el kiosko.
+  Lógica en `kioskoMostrarPc` (static/app/kiosko_mostrar.js).
+#}
+{% block title %}Mostrar en el kiosko — Papelería xplaya{% endblock %}
+{% block scripts %}<script defer src="{{ estatico("app/kiosko_mostrar.js") }}"></script>{% endblock %}
+{% block content %}
+<div class="kmo" x-data="kioskoMostrarPc({{ max_mb }})"
+     @dragover.prevent="encima = true" @dragleave.prevent="encima = false" @drop.prevent="soltar($event)">
+
+    <header class="app-top">
+        <h1 class="app-title">Mostrar en el kiosko</h1>
+    </header>
+
+    <label class="kmo-zona" :class="encima && 'encima'">
+        <input type="file" accept="application/pdf,.pdf" class="imp-archivo" @change="elegir($event)">
+        <span x-show="!nombre">📄 Arrastra aquí el PDF o haz clic para elegirlo</span>
+        <span x-show="nombre" x-cloak>📄 <b x-text="nombre"></b> · arrastra otro para cambiarlo</span>
+    </label>
+
+    <p class="alerta" role="alert" x-show="error" x-text="error" x-cloak></p>
+
+    <div class="kmo-controles" x-show="paginas" x-cloak>
+        <div class="kmo-grupo">
+            <span>Página</span>
+            <button type="button" class="btn-sec" @click="irPagina(pagina - 1)" :disabled="pagina <= 1" aria-label="Página anterior">‹</button>
+            <input type="number" class="campo kmo-num" min="1" :max="paginas" :value="pagina"
+                   @change="irPagina(+$event.target.value)" aria-label="Número de página">
+            <span x-text="'de ' + paginas"></span>
+            <button type="button" class="btn-sec" @click="irPagina(pagina + 1)" :disabled="pagina >= paginas" aria-label="Página siguiente">›</button>
+        </div>
+        <div class="kmo-grupo" role="radiogroup" aria-label="Cómo se ve en la pantalla">
+            <button type="button" class="btn-sec" :class="giro === 0 && 'activo'" @click="girar(0)" :aria-checked="giro === 0" role="radio">▭ Horizontal</button>
+            <button type="button" class="btn-sec" :class="giro === 90 && 'activo'" @click="girar(90)" :aria-checked="giro === 90" role="radio">↻ Vertical</button>
+            <button type="button" class="btn-sec" :class="giro === 270 && 'activo'" @click="girar(270)" :aria-checked="giro === 270" role="radio">↺ Vertical</button>
+        </div>
+    </div>
+
+    {# Como la Elo: 16:9. El canvas es la imagen que se manda. #}
+    <div class="kmo-elo" x-show="paginas" x-cloak>
+        <canvas x-ref="lienzo"></canvas>
+        <p class="kmo-pintando" x-show="pintando">Preparando…</p>
+    </div>
+    <p class="inicio-nota" x-show="paginas" x-cloak>Así se verá en la pantalla del kiosko. Vertical: la hoja sale girada, para ver la Elo de lado.</p>
+
+    <div class="kmo-acciones" x-show="paginas" x-cloak>
+        <button type="button" class="btn-qr" @click="mostrar()" :disabled="enviando || pintando">
+            <span x-text="enviando ? 'Mandando…' : '🖥️ Mostrar en el kiosko'"></span>
+        </button>
+        <button type="button" class="btn-sec" @click="quitar()">Quitar del kiosko</button>
+    </div>
+    <p class="imp-aviso ok" role="status" x-show="aviso" x-text="aviso" x-cloak></p>
+</div>
+{% endblock %}

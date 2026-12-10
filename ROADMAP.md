@@ -75,6 +75,10 @@ Diseño completo en `APP_MONEDERO.md`. Se trabaja en la rama `develop`.
 - ✅ **Buscar por número** (2026-11-12): el NID en el teclado de la pantalla muestra el producto en
   grande (fotos, videos de TikTok, precio, presentaciones, si hay). La opción de mandarlo desde el
   POS ("Mostrar en kiosko") quedó para después.
+- ✅ **Mostrar un PDF en el kiosko** (2026-12-10): desde la PC de la papelería
+  (`app.xplaya.com/kiosko/mostrar`, activada con el token del kiosko) se arrastra un PDF, se elige
+  una página y si sale horizontal o girada (↻/↺, para ver la Elo de lado), y el kiosko la enseña
+  a toda la pantalla al instante (SSE), con "Cerrar" y 3 minutos de tope.
 - ✅ **Videos de TikTok incrustados** (2026-11-13) en el kiosko y en la página del producto; el POS
   ya solo acepta ligas de TikTok y guarda la completa.
 - Imprimir: se descartó un flujo propio en imagina (subir archivos, acomodar fotos, Word a PDF):

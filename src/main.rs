@@ -58,6 +58,8 @@ pub struct AppState {
     pub minio: Option<minio::Minio>,
     /// Archivos del chat ya subidos que esperan su mensaje (`chat/subidas.rs`).
     pub subidas: Arc<chat::Subidas>,
+    /// "Mostrar en el kiosko": la página de un PDF que la PC mandó a la pantalla.
+    pub kiosko_mostrar: Arc<routes::kiosko_mostrar::Pantalla>,
     /// "Entrar con Google" por Keycloak (`google.rs`). `None`: el botón no aparece.
     pub google: Option<google::Google>,
     /// Idas a Google que esperan el regreso, con el `state` como id.
@@ -142,6 +144,7 @@ async fn main() {
         fotos,
         minio,
         subidas: Arc::new(chat::Subidas::default()),
+        kiosko_mostrar: Arc::default(),
         google,
         google_idas: Arc::new(passkeys::Pendientes::new(Duration::from_secs(10 * 60))),
     };

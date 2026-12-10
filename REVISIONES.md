@@ -4,6 +4,25 @@ Bitácora de cambios paso a paso. Las entradas más recientes van arriba.
 
 ---
 
+## Kiosko: mostrar una página de un PDF desde la PC (2026-12-10)
+
+Para enseñarle a un cliente cómo se vería su PDF antes de imprimirlo.
+
+- `src/routes/kiosko_mostrar.rs`: rutas nuevas bajo `/kiosko/mostrar`, todas con la cookie del
+  kiosko. La última imagen vive en memoria (`tokio::sync::watch`: guarda un solo valor y avisa a
+  quien lo escucha cuando cambia). `eventos` es SSE: al conectarse manda lo de ahora, con los ms
+  que le quedan de sus 3 minutos.
+- `templates/app/kiosko_mostrar.html` y `static/app/kiosko_mostrar.js`: la página de la PC.
+  pdf.js (CDN, build legacy) pinta la página en un canvas del tamaño de la Elo, ya girada con el
+  `rotation` del viewport. Se sube solo ese JPEG; el PDF no sale de la PC.
+- `templates/app/kiosko.html` + `kioskoMostrar` en `static/app/app.js`: la capa encima de todo
+  en el kiosko, con "Cerrar".
+- `src/main.rs` (`AppState.kiosko_mostrar`), `src/routes/app.rs` (rutas), `static/css/app.css`.
+- Para activarla en la PC: abrir una vez `app.xplaya.com/kiosko/activar?t=TOKEN` y luego
+  `app.xplaya.com/kiosko/mostrar`.
+
+---
+
 ## Documentación: los scripts de producción están en k3s-manifests (2026-12-04)
 
 Solo documentación. Los scripts de NATS, MinIO y secretos pasaron del share a

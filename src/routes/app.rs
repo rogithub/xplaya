@@ -27,7 +27,7 @@ use webauthn_rs::prelude::PublicKeyCredential;
 use crate::{
     db,
     impresion,
-    routes::{alta, alta::error_json, anuncio, chat, cuenta, fotos, google, imprimir, kiosko, monedero, notificaciones, perfil, tienda},
+    routes::{alta, alta::error_json, anuncio, chat, cuenta, fotos, google, imprimir, kiosko, kiosko_mostrar, monedero, notificaciones, perfil, tienda},
     AppState,
 };
 
@@ -107,6 +107,15 @@ pub fn router() -> Router<AppState> {
         .route("/kiosko/anuncio/{id}", get(anuncio::kiosko_imagen))
         .route("/kiosko/producto/{nid}", get(kiosko::producto))
         .route("/kiosko/whatsapp", post(kiosko::whatsapp))
+        .route(
+            "/kiosko/mostrar",
+            get(kiosko_mostrar::pagina)
+                .post(kiosko_mostrar::subir)
+                .layer(DefaultBodyLimit::max(kiosko_mostrar::MAX_BYTES + 512 * 1024)),
+        )
+        .route("/kiosko/mostrar/quitar", post(kiosko_mostrar::quitar))
+        .route("/kiosko/mostrar/eventos", get(kiosko_mostrar::eventos))
+        .route("/kiosko/mostrar/imagen/{id}", get(kiosko_mostrar::imagen))
         .route("/kiosko/k/{codigo}", get(kiosko::escaneo))
         .route("/kiosko/s/{id}", get(kiosko::pagina))
         .route("/kiosko/s/{id}/datos", post(kiosko::datos))

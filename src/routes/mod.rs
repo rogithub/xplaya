@@ -11,6 +11,7 @@ pub mod app;
 pub mod alta;
 pub mod google;
 pub mod kiosko;
+pub mod kiosko_mostrar;
 pub mod tienda;
 pub mod notificaciones;
 pub mod cuenta;
