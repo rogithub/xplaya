@@ -51,7 +51,7 @@
     <template x-if="$store.carrito.items.length > 0 && !confirmado">
         <div>
             <div class="table-container mb-5">
-                <table class="table is-fullwidth is-striped">
+                <table class="table is-fullwidth is-striped tabla-carrito">
                     <thead>
                         <tr>
                             <th>Producto</th>
@@ -73,6 +73,7 @@
                                     <input class="input is-small has-text-centered"
                                            style="width: 4rem;"
                                            type="number" min="1"
+                                           :aria-label="'Cantidad de ' + item.nombre"
                                            :value="item.cantidad"
                                            @change="$store.carrito.cambiarCantidad(item._key, $event.target.value || 1); $event.target.value = item.cantidad">
                                 </td>

@@ -62,3 +62,51 @@
     border: 0;
     border-radius: 12px;
 }
+
+/* Miniaturas de las fotos en el detalle de producto. */
+.miniatura {
+    display: block;
+    width: 64px;
+    height: 64px;
+    object-fit: cover;
+    border: 2px solid transparent;
+    border-radius: 4px;
+}
+.miniatura.es-principal { border-color: #48c774; }
+
+/* Bulma no parte las migas: un nombre largo se salía de la pantalla en el celular. */
+.migas-producto { white-space: normal; }
+.migas-producto ul { flex-wrap: nowrap; }
+.migas-producto li { min-width: 0; align-items: flex-start; }
+.migas-producto li a { overflow-wrap: anywhere; }
+.migas-producto li:first-child { flex-shrink: 0; }
+
+/* Carrito en el celular: cada producto es un bloque (nombre y quitar arriba; precio, cantidad y
+   subtotal abajo), para que el total y el botón de quitar se vean sin deslizar la tabla. */
+@media screen and (max-width: 768px) {
+    .tabla-carrito,
+    .tabla-carrito tbody,
+    .tabla-carrito tfoot { display: block; }
+    .tabla-carrito thead { display: none; }
+    .tabla-carrito tbody tr {
+        display: grid;
+        grid-template-columns: 1fr auto 1fr 2rem;
+        grid-template-areas:
+            "nombre nombre nombre quitar"
+            "precio cantidad subtotal subtotal";
+        align-items: center;
+        gap: .5rem;
+        padding: .75rem;
+        border-bottom: 1px solid #dbdbdb;
+    }
+    .tabla-carrito tbody td { padding: 0; border: 0; }
+    .tabla-carrito td:nth-of-type(1) { grid-area: nombre; overflow-wrap: anywhere; }
+    .tabla-carrito td:nth-of-type(2) { grid-area: precio; text-align: left !important; }
+    .tabla-carrito td:nth-of-type(2)::after { content: " c/u"; font-size: .75rem; }
+    .tabla-carrito td:nth-of-type(3) { grid-area: cantidad; }
+    .tabla-carrito td:nth-of-type(4) { grid-area: subtotal; font-weight: 600; }
+    .tabla-carrito td:nth-of-type(5) { grid-area: quitar; align-self: start; text-align: right; }
+    .tabla-carrito tfoot tr { display: flex; justify-content: space-between; padding: .75rem; }
+    .tabla-carrito tfoot th { padding: 0; border: 0; }
+    .tabla-carrito tfoot th:last-child { display: none; }
+}

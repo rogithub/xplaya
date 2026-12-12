@@ -79,7 +79,7 @@
 {% endblock %}
 {% block content %}
 
-<nav class="breadcrumb mb-4" aria-label="breadcrumbs">
+<nav class="breadcrumb migas-producto mb-4" aria-label="breadcrumbs">
     <ul>
         <li><a href="/">Catálogo</a></li>
         <li class="is-active"><a aria-current="page">{{ producto.nombre }}</a></li>
@@ -102,10 +102,10 @@
             <div class="column is-narrow">
                 <img src="{{ foto | safe }}" alt="foto {{ loop.index }}"
                      @click="principal = '{{ foto | safe }}'"
-                     class="is-clickable"
-                     style="width: 64px; height: 64px; object-fit: cover;
-                            border: 2px solid transparent; border-radius: 4px;"
-                     :style="principal === '{{ foto | safe }}' ? 'border-color: #48c774' : ''">
+                     class="is-clickable miniatura"
+                     {# Con clase y no con :style: Alpine reemplaza todo el atributo style y la
+                        miniatura perdía su tamaño (salía a 1600 px y descuadraba la página). #}
+                     :class="{ 'es-principal': principal === '{{ foto | safe }}' }">
             </div>
             {% endfor %}
         </div>

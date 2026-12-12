@@ -4,6 +4,17 @@ Bitácora de cambios paso a paso. Las entradas más recientes van arriba.
 
 ---
 
+## Celular: miniaturas que descuadraban el producto y tabla del carrito (2026-12-12)
+
+- `templates/productos/detalle.html` — las miniaturas salían en su tamaño original (hasta 1600 px) en
+  todo producto con más de una foto: con `:style` de texto, Alpine reemplaza el atributo `style`
+  completo y se perdían los 64 px. Ahora usa las clases `miniatura` y `es-principal`.
+- `static/css/main.css` — esas clases; las migas parten los nombres largos (`migas-producto`); y en
+  pantallas de hasta 768 px cada producto del carrito es un bloque (`tabla-carrito`), con el
+  subtotal, el total y el botón de quitar a la vista sin deslizar.
+
+---
+
 ## Carrito: enlace que lo abre lleno y botón de WhatsApp (2026-12-12)
 
 Para quien llega desde una IA: ella busca en el catálogo y le da `xplaya.com/carrito?p=1124x2,1229x1`
