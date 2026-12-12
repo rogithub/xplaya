@@ -4,6 +4,24 @@ Bitácora de cambios paso a paso. Las entradas más recientes van arriba.
 
 ---
 
+## App: copia de INE en una hoja carta (2026-12-12)
+
+Fotos → Copia de INE (`/fotos/ine`, con sesión): frente y vuelta con la cámara o de la galería, se
+ajustan las 4 esquinas y sale un PDF carta con los dos lados a tamaño real, para compartir o guardar.
+Las fotos no salen del celular. Falta "Mandar a la papelería" (ver `ROADMAP.md`).
+
+- `static/app/hoja_ine.js` — lo que no depende de la pantalla: `enderezar` (transformación de
+  perspectiva: para cada punto de la tarjeta derecha busca de qué punto de la foto viene), `acabado`
+  (b/n con contraste, esquinas redondas) y `pdf`, escrito a mano: son dos JPEG en una hoja.
+- `static/app/ine.js` y `templates/app/fotos_ine.html` — la pantalla: cámara con marco, esquinas con
+  lupa, hoja. Los canvas van fuera del objeto de Alpine: envueltos en su Proxy no se pueden dibujar.
+- `static/app/app.js` — `camaraEncender`, `camaraMensaje` y `camaraRecorte` salen de la foto de
+  credencial para usarse en las dos pantallas.
+- `templates/app/base.html` — bloque `mapas`: la pantalla de la INE no carga los mapas de toques.
+- `src/routes/fotos.rs`, `src/routes/app.rs` — la ruta; solo sirve la pantalla.
+
+---
+
 ## Celular: miniaturas que descuadraban el producto y tabla del carrito (2026-12-12)
 
 - `templates/productos/detalle.html` — las miniaturas salían en su tamaño original (hasta 1600 px) en

@@ -1773,6 +1773,81 @@ body:has(.app-nav) .app { padding-bottom: calc(96px + env(safe-area-inset-bottom
 .fot-revisar { display: grid; justify-items: center; margin-bottom: 8px; }
 .fot-revisar img { max-width: 100%; height: auto; border-radius: 4px; box-shadow: 0 6px 20px rgb(0 0 0 / .18); background: #fff; }
 
+/* Copia de INE (fotos_ine.html, static/app/ine.js) */
+.ine-lado {
+    display: grid;
+    gap: 10px;
+    margin-bottom: 10px;
+    padding: 14px;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    background: var(--surface);
+}
+.ine-lado-txt { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin: 0; }
+.ine-lado-txt small { color: var(--muted); }
+.ine-lado-botones, .ine-botones { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.ine-consejos { margin-top: 18px; }
+.ine-botones { margin-bottom: 10px; }
+.ine-cual { align-self: center; padding: 8px 14px; }
+.ine-foto {
+    position: relative;
+    width: min(100%, calc(55vh * var(--aspecto)));
+    margin: 0 auto 16px;
+    touch-action: none;
+    user-select: none;
+    cursor: grab;
+}
+.ine-foto > canvas { display: block; width: 100%; height: 100%; border-radius: 6px; }
+.ine-foto svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.ine-foto polygon { fill: rgb(125 197 195 / .15); stroke: var(--brand-yellow); stroke-width: 2; }
+.ine-punto {
+    position: absolute;
+    width: 26px;
+    height: 26px;
+    margin: -13px 0 0 -13px;
+    border: 3px solid var(--brand-yellow);
+    border-radius: 50%;
+    background: rgb(0 0 0 / .25);
+    box-shadow: 0 0 0 1px rgb(0 0 0 / .5);
+    pointer-events: none;
+}
+.ine-punto.activo { background: none; }
+.ine-lupa {
+    position: absolute;
+    top: 6px;
+    left: 6px;
+    width: 110px;
+    height: 110px;
+    border: 3px solid #fff;
+    border-radius: 50%;
+    overflow: hidden;
+    box-shadow: 0 4px 14px rgb(0 0 0 / .45);
+    pointer-events: none;
+}
+.ine-lupa.derecha { left: auto; right: 6px; }
+.ine-lupa canvas { display: block; width: 100%; height: 100%; }
+/* La cruz del centro: ahí va la esquina. */
+.ine-lupa::before, .ine-lupa::after { content: ""; position: absolute; background: var(--brand-yellow); }
+.ine-lupa::before { left: 50%; top: 35%; width: 1px; height: 30%; }
+.ine-lupa::after { top: 50%; left: 35%; height: 1px; width: 30%; }
+.ine-color { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin-bottom: 14px; padding: 4px; border-radius: 12px; background: var(--chip); }
+.ine-color button { padding: 9px; border: 0; border-radius: 9px; background: none; color: var(--muted); font: 600 .95rem var(--font-body); cursor: pointer; }
+.ine-color button.activo { background: var(--surface); color: var(--ink); }
+.ine-hoja {
+    position: relative;
+    width: min(100%, 340px);
+    margin: 0 auto 14px;
+    aspect-ratio: 215.9 / 279.4;
+    background: #fff;
+    box-shadow: 0 6px 20px rgb(0 0 0 / .18);
+}
+.ine-hoja.armando { opacity: .5; }
+.ine-hoja button { position: absolute; padding: 0; border: 0; background: none; cursor: pointer; }
+.ine-hoja img { display: block; width: 100%; height: 100%; }
+.ine-cerca { margin-bottom: 16px; }
+.ine-cerca summary { padding: 8px 0; font-weight: 600; cursor: pointer; }
+.ine-cerca img { display: block; width: 100%; margin-top: 10px; border-radius: 8px; }
+
 /* Polaroid (fotos_polaroid.html, static/app/polaroid.js) */
 .oculto { display: none; }
 .pol-formatos { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 8px; }

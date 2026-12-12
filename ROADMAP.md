@@ -234,6 +234,9 @@ omisión, rangos de páginas, copias, doble cara y `print-scaling` fit):
 - ⬜ **Prueba en producción** de punta a punta: celular → caja → impresora → recoger y cobrar.
 - ⬜ **5. Cobrar:** ya existe (Pedidos → Vender).
 - Después: desactivar el botón de una impresora apagada (su `printer-state` por IPP).
+- 🔨 **Copia de INE, primera parte (2026-12-12):** Fotos → Copia de INE: cámara con marco, esquinas,
+  hoja carta y PDF para compartir o guardar, todo en el celular. Falta probarla impresa con una INE
+  de verdad y después "Mandar a la papelería" (la cola de abajo, borrando el PDF al imprimirse).
 - ⬜ **Siguiente tipo de trabajo: copia de INE / credencial (b/n).** Cuando el autoservicio de PDF
   ya funcione. En la app, "Copia de INE": la cámara abre con un marco del tamaño de la credencial
   (ID-1, 8.56 × 5.4 cm; imagina ya encuadra la cámara a una proporción en su kiosko de foto

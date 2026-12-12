@@ -951,6 +951,54 @@ document.addEventListener('alpine:init', () => {
     }));
 });
 
+// ── Cámara a pantalla completa ──────────────────────────────────────────────
+// Lo que comparten la foto de credencial (abajo) y la copia de INE (ine.js).
+
+/** Prende la cámara `facing` con foco continuo. Si no se puede, el error es para `camaraMensaje`. */
+async function camaraEncender(facing, ancho, alto) {
+    if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia) {
+        throw Object.assign(new Error('sin cámara'), { name: 'SinCamaraWeb' });
+    }
+    const stream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: { ideal: facing }, width: { ideal: ancho }, height: { ideal: alto },
+                 advanced: [{ focusMode: 'continuous' }] },
+        audio: false,
+    });
+    // Muchos Android abren con foco fijo: se pide el continuo (iOS lo hace solo).
+    const pista = stream.getVideoTracks()[0];
+    try {
+        if (pista?.getCapabilities?.().focusMode?.includes('continuous')) {
+            await pista.applyConstraints({ advanced: [{ focusMode: 'continuous' }] });
+        }
+    } catch { /* sin control de foco */ }
+    return stream;
+}
+
+function camaraMensaje(e) {
+    switch (e?.name) {
+        case 'SinCamaraWeb':
+            return 'Este navegador no deja usar la cámara aquí. Elige una foto o tómala con la cámara del celular.';
+        case 'NotAllowedError':
+        case 'SecurityError':
+            return 'No diste permiso para la cámara. Puedes elegir una foto o tomarla con la cámara del celular.';
+        case 'NotFoundError':
+        case 'OverconstrainedError':
+            return 'No encontramos una cámara. Elige una foto.';
+        default:
+            return 'No se pudo abrir la cámara. Elige una foto o tómala con la cámara del celular.';
+    }
+}
+
+/** El rectángulo `r` de la pantalla (`cont`) en píxeles del sensor. El video llena la pantalla
+    recortado al centro (object-fit: cover): se compensa ese recorte. */
+function camaraRecorte(video, cont, r) {
+    const vw = video.videoWidth, vh = video.videoHeight;
+    const escala = Math.max(cont.w / vw, cont.h / vh);
+    const x = Math.max(0, ((vw * escala - cont.w) / 2 + r.left) / escala);
+    const y = Math.max(0, ((vh * escala - cont.h) / 2 + r.top) / escala);
+    return { x, y, w: Math.min(r.w / escala, vw - x), h: Math.min(r.h / escala, vh - y) };
+}
+
 // Foto de credencial (fotos_credencial.html, routes/fotos.rs). Basado en el kiosko de imagina
 // (CameraCapture.svelte): la cámara llena la pantalla y una ventana al tamaño elegido marca lo que
 // sale; al disparar se toma ese rectángulo del sensor. Luego se acomoda (arrastrar y acercar) en un
@@ -1026,43 +1074,22 @@ document.addEventListener('alpine:init', () => {
         async encender(quiere) {
             this.iniciando = true;
             this.camaraError = '';
-            if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia) {
-                this.camaraError = 'Este navegador no deja usar la cámara aquí. Elige una foto o tómala con la cámara del celular.';
-                this.iniciando = false;
-                return;
-            }
             try {
                 // 1080p sobra para una credencial (3.5 × 4.5 cm a 300 dpi = 413 × 531 px); pedir el
                 // máximo del sensor deja a algunos celulares con el autofoco lento.
-                const nuevo = await navigator.mediaDevices.getUserMedia({
-                    video: { facingMode: { ideal: quiere }, width: { ideal: 1920 }, height: { ideal: 1080 },
-                             advanced: [{ focusMode: 'continuous' }] },
-                    audio: false,
-                });
+                const nuevo = await camaraEncender(quiere, 1920, 1080);
                 this.apagarCamara();
                 this.stream = nuevo;
                 this.facing = quiere;
                 const v = this.$refs.video;
                 v.srcObject = nuevo;
                 await v.play().catch(() => {});
-                // Muchos Android abren con foco fijo: se pide el continuo (iOS lo hace solo).
-                const pista = nuevo.getVideoTracks()[0];
-                try {
-                    if (pista?.getCapabilities?.().focusMode?.includes('continuous')) {
-                        await pista.applyConstraints({ advanced: [{ focusMode: 'continuous' }] });
-                    }
-                } catch { /* sin control de foco */ }
                 try {
                     const disp = await navigator.mediaDevices.enumerateDevices();
                     this.puedeVoltear = disp.filter((d) => d.kind === 'videoinput').length > 1;
                 } catch { this.puedeVoltear = false; }
             } catch (e) {
-                const n = e?.name || '';
-                this.camaraError = n === 'NotAllowedError' || n === 'SecurityError'
-                    ? 'No diste permiso para la cámara. Puedes elegir una foto o tomarla con la cámara del celular.'
-                    : n === 'NotFoundError' || n === 'OverconstrainedError'
-                        ? 'No encontramos una cámara. Elige una foto.'
-                        : 'No se pudo abrir la cámara. Elige una foto o tómala con la cámara del celular.';
+                this.camaraError = camaraMensaje(e);
             } finally {
                 this.iniciando = false;
             }
@@ -1080,24 +1107,15 @@ document.addEventListener('alpine:init', () => {
             this.paso = 'tamano';
         },
 
-        // La ventana (coordenadas de la pantalla) → píxeles del sensor. El video llena la pantalla
-        // recortado al centro (object-fit: cover): se compensa ese recorte.
         disparar() {
             const v = this.$refs.video;
             const r = this.rect();
             if (!v?.videoWidth || !r.w) return;
-            const { w: cw, h: ch } = this.cont;
-            const vw = v.videoWidth, vh = v.videoHeight;
-            const escala = Math.max(cw / vw, ch / vh);
-            const offX = (vw * escala - cw) / 2, offY = (vh * escala - ch) / 2;
-            const sx = Math.max(0, (offX + r.left) / escala);
-            const sy = Math.max(0, (offY + r.top) / escala);
-            const sw = Math.min(r.w / escala, vw - sx);
-            const sh = Math.min(r.h / escala, vh - sy);
+            const s = camaraRecorte(v, this.cont, r);
             const lienzo = document.createElement('canvas');
-            lienzo.width = Math.round(sw);
-            lienzo.height = Math.round(sh);
-            lienzo.getContext('2d').drawImage(v, sx, sy, sw, sh, 0, 0, lienzo.width, lienzo.height);
+            lienzo.width = Math.round(s.w);
+            lienzo.height = Math.round(s.h);
+            lienzo.getContext('2d').drawImage(v, s.x, s.y, s.w, s.h, 0, 0, lienzo.width, lienzo.height);
             lienzo.toBlob((b) => b && this.usarFoto(b), 'image/jpeg', 0.95);
         },
 

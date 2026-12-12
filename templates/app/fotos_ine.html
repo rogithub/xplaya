@@ -1,0 +1,146 @@
+{% extends "app/base.html" %}
+{#
+  Copia de INE (routes/fotos.rs). Todo pasa en el celular (`copiaIne` en static/app/ine.js; el
+  enderezado y el PDF, en hoja_ine.js): frente y vuelta con la cámara → ajustar las 4 esquinas → hoja
+  carta con los dos lados a tamaño real → compartir o guardar el PDF. Las fotos no se mandan a
+  ningún servidor.
+#}
+{% block title %}Copia de INE — Papelería xplaya{% endblock %}
+{% block manifest %}<link rel="manifest" href="/manifest.webmanifest">{% endblock %}
+{# Sin mapas de toques aquí: en la pantalla hay una identificación. #}
+{% block mapas %}{% endblock %}
+{% block scripts %}
+<script defer src="{{ estatico("app/hoja_ine.js") }}"></script>
+<script defer src="{{ estatico("app/ine.js") }}"></script>
+{% endblock %}
+{% block content %}
+<div x-data="copiaIne" @pagehide.window="apagarCamara()">
+
+{# ── 1. Los dos lados ── #}
+<section x-show="paso === 'inicio'">
+    <header class="app-top">
+        <a href="/fotos" class="btn-link imp-volver">← Fotos</a>
+        <h1 class="app-title">Copia de INE</h1>
+    </header>
+    <p class="imp-intro">Toma los dos lados y te armamos la copia en una hoja carta, a tamaño real. También sirve para licencias y otras credenciales del mismo tamaño.</p>
+
+    <template x-for="(l, i) in lados" :key="i">
+        <div class="ine-lado">
+            <p class="ine-lado-txt">
+                <strong x-text="l.nombre"></strong>
+                <small x-text="hecho(i) ? '✅ Listo' : l.pista"></small>
+            </p>
+            <div class="ine-lado-botones">
+                <button type="button" class="btn-sec" @click="abrirCamara(i)" x-text="hecho(i) ? '📷 Repetir' : '📷 Tomar'"
+                        :aria-label="'Tomar foto: ' + l.nombre"></button>
+                <label class="btn-sec fot-galeria">
+                    🖼️ Elegir
+                    <input type="file" accept="image/*" class="imp-archivo" @change="elegida($event, i)"
+                           :aria-label="'Elegir de mis fotos: ' + l.nombre">
+                </label>
+            </div>
+        </div>
+    </template>
+    <p class="alerta" role="alert" x-show="error" x-text="error" x-cloak></p>
+    <button type="button" class="btn-qr" x-show="hecho(0) && hecho(1)" @click="paso = 'hoja'" x-cloak>Ver la hoja</button>
+
+    <ul class="fot-consejos ine-consejos">
+        <li>Ponla sobre una mesa oscura y lisa, sin funda.</li>
+        <li>Con buena luz y sin flash, para que no brille.</li>
+    </ul>
+    <p class="imp-aviso ok">🔒 Las fotos no salen de tu celular: la copia se arma aquí mismo.</p>
+</section>
+
+{# ── 2. Cámara con el marco de la credencial ── #}
+<section class="fot-camara" x-show="paso === 'camara'" x-cloak x-ref="camara">
+    <video x-ref="video" autoplay playsinline muted class="fot-video" x-show="!camaraError"></video>
+    <div class="fot-ventana" :style="ventana()" x-show="!camaraError"></div>
+
+    <div class="fot-cam-arriba">
+        <button type="button" class="fot-cam-btn" @click="cerrarCamara()">← Atrás</button>
+        <strong class="ine-cual" x-text="lados[lado].nombre"></strong>
+    </div>
+
+    <template x-if="camaraError">
+        <div class="fot-cam-error">
+            <p x-text="camaraError"></p>
+            <label class="btn-qr">
+                🖼️ Elegir o tomar foto
+                <input type="file" accept="image/*" capture="environment" class="imp-archivo" @change="elegida($event, lado)">
+            </label>
+        </div>
+    </template>
+
+    <div class="fot-cam-abajo" x-show="!camaraError">
+        <p x-text="'Acomoda ' + (lado ? 'la vuelta' : 'el frente') + ' dentro del marco'"></p>
+        <button type="button" class="fot-disparo" @click="disparar()" :disabled="iniciando" aria-label="Tomar foto"></button>
+    </div>
+</section>
+
+{# ── 3. Ajustar las 4 esquinas ── #}
+<section x-show="paso === 'esquinas'" x-cloak>
+    <header class="app-top">
+        <button type="button" class="btn-link imp-volver" @click="salirEsquinas()">← Atrás</button>
+        <h1 class="app-title" x-text="'Ajusta las esquinas: ' + lados[lado].nombre.toLowerCase()"></h1>
+    </header>
+    <p class="imp-intro">Arrastra cada punto a su esquina de la credencial.</p>
+    <div class="ine-foto" :style="`aspect-ratio:${foto.w}/${foto.h};--aspecto:${foto.w / foto.h}`"
+         @pointerdown="tomar($event)" @pointermove="mover($event)" @pointerup="soltar()" @pointercancel="soltar()">
+        <canvas x-ref="foto"></canvas>
+        {# En % de la foto: un `:viewBox` de Alpine no sirve (el HTML lo pasa a minúsculas). #}
+        <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+            <polygon :points="poligono()" vector-effect="non-scaling-stroke" />
+        </svg>
+        <template x-for="(p, i) in puntos" :key="i">
+            <span class="ine-punto" :class="agarrada?.i === i && 'activo'" :style="lugar(p)"></span>
+        </template>
+        {# La lupa, del lado contrario a la esquina que se mueve. #}
+        <div class="ine-lupa" x-show="agarrada" :class="agarrada && (agarrada.i === 0 || agarrada.i === 3) && 'derecha'">
+            <canvas x-ref="lupa" width="220" height="220"></canvas>
+        </div>
+    </div>
+    <p class="alerta" role="alert" x-show="error" x-text="error" x-cloak></p>
+    <div class="ine-botones">
+        <button type="button" class="btn-sec" @click="girar()">↻ Girar</button>
+        <button type="button" class="btn-sec" @click="abrirCamara(lado)">📷 Repetir</button>
+    </div>
+    <button type="button" class="btn-qr" @click="listo()">Listo</button>
+</section>
+
+{# ── 4. La hoja ── #}
+<section x-show="paso === 'hoja'" x-cloak>
+    <header class="app-top">
+        <button type="button" class="btn-link imp-volver" @click="paso = 'inicio'">← Cambiar fotos</button>
+        <h1 class="app-title">Así queda tu copia</h1>
+    </header>
+    <p class="imp-intro">Revisa que se lean las letras y que no haya brillos. Toca un lado para corregirlo.</p>
+
+    <div class="ine-color" role="group" aria-label="Color de la copia">
+        <button type="button" :class="bn && 'activo'" :aria-pressed="bn" @click="color(true)">Blanco y negro</button>
+        <button type="button" :class="!bn && 'activo'" :aria-pressed="!bn" @click="color(false)">Color</button>
+    </div>
+
+    <div class="ine-hoja" :class="armando && 'armando'" :aria-busy="armando">
+        <template x-for="(l, i) in lados" :key="i">
+            <button type="button" :style="lugarHoja(i)" @click="corregir(i)" :aria-label="'Corregir: ' + l.nombre">
+                <img x-show="urls[i]" :src="urls[i]" alt="">
+            </button>
+        </template>
+    </div>
+    <details class="ine-cerca">
+        <summary>🔍 Ver de cerca</summary>
+        <template x-for="(l, i) in lados" :key="i">
+            <img x-show="urls[i]" :src="urls[i]" :alt="l.nombre + ' de la credencial'">
+        </template>
+    </details>
+
+    <p class="alerta" role="alert" x-show="error" x-text="error" x-cloak></p>
+    <div class="fot-acciones">
+        <button type="button" class="btn-qr" x-show="puedeCompartir" @click="compartir()" :disabled="armando">Compartir PDF</button>
+        <button type="button" :class="puedeCompartir ? 'btn-sec' : 'btn-qr'" @click="guardar()" :disabled="armando">Guardar PDF</button>
+    </div>
+    <p class="inicio-nota">Al imprimirla, elige "tamaño real" o "100 %".</p>
+</section>
+
+</div>
+{% endblock %}
