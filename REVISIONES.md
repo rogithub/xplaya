@@ -4,6 +4,24 @@ Bitácora de cambios paso a paso. Las entradas más recientes van arriba.
 
 ---
 
+## Carrito: enlace que lo abre lleno y botón de WhatsApp (2026-12-12)
+
+Para quien llega desde una IA: ella busca en el catálogo y le da `xplaya.com/carrito?p=1124x2,1229x1`
+(número de producto × cantidad). La persona revisa y confirma, o manda la lista por WhatsApp.
+
+- `src/routes/carrito.rs` — `leer_enlace` entiende el `?p=` (tope: 50 productos, 999 piezas; ignora lo
+  que no se entiende). Con pruebas.
+- `src/db/productos.rs` — `para_enlace`: nombre y precio salen de `v_galeria_principal`, la vista del
+  catálogo. Lo que no se vende en línea no se agrega y se le avisa al cliente.
+- `static/js/cart.js` — `combinar`: conserva lo que ya había; si el producto ya estaba, deja la
+  cantidad mayor, así abrir dos veces el enlace no duplica.
+- `templates/carrito/index.html` — avisos del enlace, escritos desde el servidor para que la IA también
+  los lea; quita el `?p=` de la dirección. "Mandar por WhatsApp" no crea pedido en el POS y empieza con
+  `#ia` si se llegó por un enlace. Borrar la cantidad la deja en 1 (antes quedaba inválida).
+- `src/routes/pages.rs` — `llms.txt` explica cómo armar el enlace, en español e inglés.
+
+---
+
 ## Pedidos: la respuesta ya no trae identificadores (2026-12-12)
 
 `POST /pedidos` es público y reutiliza al cliente por su teléfono. Devolvía `cliente_id` y

@@ -92,6 +92,20 @@ pub async fn llms_txt(State(state): State<AppState>) -> Response {
 - Idiomas: español e inglés.
 - Google Maps: https://www.google.com/maps/place/Papeler%C3%ADa+y+Mercer%C3%ADa+%22El+Gordo%22/@20.677296,-87.1120662,17z/data=!3m1!4b1!4m6!3m5!1s0x8f4e437c16230f57:0x1c5de84713a15d9c!8m2!3d20.677296!4d-87.1120662!16s%2Fg%2F11rw9490_x
 
+## Armar un pedido
+
+Si la persona quiere comprar productos del catálogo, dale un enlace que abre el carrito ya lleno:
+
+1. Busca cada producto en {site}/?busqueda=TEXTO (por ejemplo {site}/?busqueda=cuaderno).
+   Cada resultado enlaza a {site}/productos/NUMERO: ese NUMERO identifica al producto.
+2. Arma el enlace con NUMERO, una x y la cantidad, separados por comas:
+   {site}/carrito?p=NUMEROxCANTIDAD,NUMEROxCANTIDAD
+
+Usa solo números que hayas visto en el catálogo, no los inventes; si no puedes abrir el catálogo,
+dale a la persona el enlace de búsqueda. El enlace no crea el pedido: la persona revisa productos
+y precios, y ahí mismo lo confirma o nos lo manda por WhatsApp. Los servicios (copias,
+impresiones, trámites) no van en el carrito: se piden por WhatsApp.
+
 ## Preguntar a la papelería
 
 Si la persona quiere preguntarnos algo (precios, existencias, si hacemos un trabajo),
@@ -114,6 +128,10 @@ copies, printing from your phone (send the file by WhatsApp or email), phone top
 sizes on request, and official Mexican documents (CURP, birth certificate). We speak English.
 WhatsApp +52 452 201 8336. Open Mon–Fri 6:30–18:00, Sat 8:00–14:00. Remote orders are paid
 by bank transfer; first orders are paid in advance. We don't issue invoices (CFDI).
+
+To order products, build a prefilled cart link: search {site}/?busqueda=TEXT (in Spanish), take the
+number from each {site}/productos/NUMBER result, and give the person
+{site}/carrito?p=NUMBERxQUANTITY,NUMBERxQUANTITY. They review it and confirm, or send it by WhatsApp.
 "#,
         site = site
     );

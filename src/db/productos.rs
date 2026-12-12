@@ -384,6 +384,41 @@ pub async fn detalle(
     }))
 }
 
+/// Producto de un enlace de carrito (`/carrito?p=1124x2`), con los mismos campos que guarda
+/// `static/js/cart.js` por artículo.
+#[derive(serde::Serialize)]
+pub struct ProductoEnlace {
+    pub id: Uuid,
+    pub nid: i32,
+    pub nombre: String,
+    pub precio: String,
+    pub unidad_medida: String,
+}
+
+/// Los productos de un enlace de carrito que se venden en línea (misma vista que el catálogo:
+/// con existencia, con precio y sin servicios). Los que no, simplemente no vienen.
+pub async fn para_enlace(pool: &PgPool, nids: &[i32]) -> Result<Vec<ProductoEnlace>, sqlx::Error> {
+    let filas: Vec<(Uuid, i32, String, Decimal, String)> = sqlx::query_as(
+        "SELECT DISTINCT ON (nid) id, nid, nombre, precioventa, unidadmedida
+           FROM v_galeria_principal
+          WHERE nid = ANY($1)
+          ORDER BY nid",
+    )
+    .bind(nids)
+    .fetch_all(pool)
+    .await?;
+    Ok(filas
+        .into_iter()
+        .map(|(id, nid, nombre, precio, unidad_medida)| ProductoEnlace {
+            id,
+            nid,
+            nombre,
+            precio: format!("{precio:.2}"),
+            unidad_medida,
+        })
+        .collect())
+}
+
 /// Producto de la vitrina del kiosko de la tienda.
 #[derive(serde::Serialize)]
 pub struct ProductoVitrina {

@@ -30,6 +30,21 @@ document.addEventListener('alpine:init', () => {
             this._guardar();
         },
 
+        // Productos de un enlace de carrito (/carrito?p=...). Si ya estaba, queda la cantidad
+        // mayor en lugar de sumarse: abrir dos veces el mismo enlace no duplica el pedido.
+        combinar(productos) {
+            for (const { cantidad, ...producto } of productos) {
+                const key = String(producto.nid);
+                const item = this.items.find(i => i._key === key);
+                if (item) {
+                    Object.assign(item, producto, { cantidad: Math.max(item.cantidad || 0, cantidad) });
+                } else {
+                    this.items.push({ ...producto, presentacion_id: null, _key: key, cantidad });
+                }
+            }
+            this._guardar();
+        },
+
         quitar(key) {
             this.items = this.items.filter(i => i._key !== key);
             this._guardar();

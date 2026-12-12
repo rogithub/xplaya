@@ -9,6 +9,27 @@
 
 <div x-data="paginaCarrito()">
 
+    {# Enlace de carrito lleno (?p=). Va escrito desde el servidor para que también lo lea la IA
+       que armó el enlace, si lo abre para revisarlo. #}
+    {% if enlace %}
+    <div class="notification is-info is-light" x-show="!confirmado">
+        <p class="has-text-weight-semibold">Estos productos se agregaron a tu carrito. Revisa que sean los que quieres:</p>
+        <ul>
+            {% for i in enlace %}
+            <li>{{ i.cantidad }} × <a href="/productos/{{ i.nid }}">{{ i.nombre }}</a> — ${{ i.precio }} por {{ i.unidad_medida }}</li>
+            {% endfor %}
+        </ul>
+    </div>
+    {% endif %}
+    {% if no_disponibles %}
+    <div class="notification is-warning is-light" x-show="!confirmado">
+        {% if no_disponibles | length == 1 %}Un producto del enlace no está disponible y no se agregó
+        {% else %}{{ no_disponibles | length }} productos del enlace no están disponibles y no se agregaron
+        {% endif %}(núm. {{ no_disponibles | join(", ") }}).
+        <a href="/">Buscar en el catálogo</a>
+    </div>
+    {% endif %}
+
     {# Carrito vacío #}
     <template x-if="$store.carrito.items.length === 0 && !confirmado">
         <div class="has-text-centered py-6">
@@ -53,7 +74,7 @@
                                            style="width: 4rem;"
                                            type="number" min="1"
                                            :value="item.cantidad"
-                                           @change="$store.carrito.cambiarCantidad(item._key, $event.target.value)">
+                                           @change="$store.carrito.cambiarCantidad(item._key, $event.target.value || 1); $event.target.value = item.cantidad">
                                 </td>
                                 <td class="has-text-right"
                                     x-text="'$' + (parseFloat(item.precio) * item.cantidad).toFixed(2)"></td>
@@ -151,6 +172,18 @@
                 </div>
             </div>
             {% endif %}
+
+            {# No crea pedido en el POS: solo abre el chat con la lista escrita. #}
+            <div class="columns">
+                <div class="column is-half">
+                    <p class="has-text-centered has-text-grey mb-3">¿Prefieres preguntarnos antes?</p>
+                    <a class="button is-success is-light is-fullwidth" target="_blank" rel="noopener"
+                       :href="whatsapp">
+                        <span class="icon"><i class="fab fa-whatsapp"></i></span>
+                        <span>Mandar por WhatsApp</span>
+                    </a>
+                </div>
+            </div>
         </div>
     </template>
 
@@ -164,6 +197,31 @@ function paginaCarrito() {
         enviando: false,
         confirmado: false,
         error: null,
+        desdeEnlace: false,
+
+        init() {
+            const enlace = {{ enlace | tojson }};
+            if (enlace.length) {
+                this.$store.carrito.combinar(enlace);
+                // Sobrevive a ir a un producto y regresar; se olvida al cerrar la pestaña.
+                sessionStorage.setItem('xplaya_desde_enlace', '1');
+            }
+            // Sin el ?p=, recargar no vuelve a poner lo que el cliente ya quitó.
+            if (location.search) history.replaceState(null, '', '/carrito');
+            this.desdeEnlace = sessionStorage.getItem('xplaya_desde_enlace') === '1';
+        },
+
+        // Chat con la lista ya escrita; `#ia` marca a quien llegó por un enlace de carrito.
+        get whatsapp() {
+            const lineas = this.$store.carrito.items.map(i =>
+                `• ${i.cantidad} × ${i.nombre} (${i.unidad_medida}, núm. ${i.nid}) $${(parseFloat(i.precio) * i.cantidad).toFixed(2)}`);
+            const texto = [
+                `${this.desdeEnlace ? '#ia ' : ''}Hola, me interesa este pedido:`,
+                ...lineas,
+                `Total estimado: $${this.$store.carrito.subtotal}`,
+            ].join('\n');
+            return 'https://wa.me/524522018336?text=' + encodeURIComponent(texto);
+        },
 
         // `conSesion`: ya entró con su huella; el servidor toma el cliente de la sesión.
         async enviar(conSesion = false) {
@@ -200,6 +258,7 @@ function paginaCarrito() {
                 }
 
                 this.$store.carrito.vaciar();
+                sessionStorage.removeItem('xplaya_desde_enlace');
                 this.confirmado = true;
             } catch {
                 this.error = 'Error de conexión. Intenta de nuevo.';

@@ -124,7 +124,7 @@ Un archivo por tema en `db/` y un archivo por grupo de rutas en `routes/`.
 | `/` → `/productos` | Redirect |
 | `/productos` | Catálogo con paginación y búsqueda |
 | `/productos/:id` | Detalle de producto |
-| `/carrito` | Carrito de compras — envía pedido sin auth |
+| `/carrito` | Carrito de compras — envía pedido sin auth, o lo manda escrito por WhatsApp. `?p=1124x2,1229x1` (número de producto × cantidad) lo abre lleno: son los enlaces que arman las IAs (`llms.txt`) |
 | `/resena` | Página de reseñas/testimonios |
 | `/logo-oficial` | Logos oficiales (3 versiones en SVG) con descargas y pruebas de color. Página autocontenida y `noindex`; la genera el skill `logo-designer`, no se edita a mano |
 
