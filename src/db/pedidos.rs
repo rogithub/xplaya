@@ -10,7 +10,7 @@ pub async fn crear(
     nombre: &str,
     telefono: &str,
     items: &[PedidoItemRequest],
-) -> Result<(Uuid, Uuid), sqlx::Error> {
+) -> Result<Uuid, sqlx::Error> {
     let mut tx = pool.begin().await?;
 
     // Buscar cliente existente por los últimos 10 dígitos del teléfono.
@@ -42,7 +42,7 @@ pub async fn crear(
     let pedido_uid = insertar_pedido(&mut tx, cliente_id, items, 1).await?;
     tx.commit().await?;
 
-    Ok((pedido_uid, cliente_id))
+    Ok(pedido_uid)
 }
 
 /// Pedido desde la app (`app.xplaya.com`): el cliente ya viene de la sesión del celular

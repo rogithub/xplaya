@@ -5,11 +5,12 @@ use axum::{
     response::Html,
 };
 use minijinja::context;
+use rust_decimal::Decimal;
 
 use crate::{
     AppState,
     db::{self, pedidos},
-    models::pedido::{CrearPedidoRequest, PedidoCreadoResponse},
+    models::pedido::CrearPedidoRequest,
     routes::app::cliente_sesion,
 };
 
@@ -34,13 +35,19 @@ pub async fn pagina(State(state): State<AppState>, headers: HeaderMap) -> Result
     Ok(Html(html))
 }
 
+/// Responde solo 201, sin identificadores: la ruta es pública y reutiliza al cliente por su
+/// teléfono, así que devolver su GUID (o el del pedido, cuya cotización enlaza al monedero)
+/// dejaría ver el monedero de cualquiera con solo saber su número.
 pub async fn crear_pedido(
     State(state): State<AppState>,
     headers: HeaderMap,
     Json(req): Json<CrearPedidoRequest>,
-) -> Result<Json<PedidoCreadoResponse>, (StatusCode, String)> {
+) -> Result<StatusCode, (StatusCode, String)> {
     if req.items.is_empty() {
         return Err((StatusCode::BAD_REQUEST, "El carrito está vacío.".into()));
+    }
+    if req.items.iter().any(|i| i.cantidad <= Decimal::ZERO) {
+        return Err((StatusCode::BAD_REQUEST, "Revisa las cantidades de tu carrito.".into()));
     }
     // Con sesión de la app: a nombre de ese cliente, sin nombre ni teléfono.
     if let Some(cliente_id) = cliente_sesion(&state, &headers).await {
@@ -51,7 +58,7 @@ pub async fn crear_pedido(
                 (StatusCode::INTERNAL_SERVER_ERROR, "Error interno del servidor.".into())
             })?;
         state.avisos.pedido_nuevo(&state.pool, &state.config.site_url, pedido_uid, "xplaya.com");
-        return Ok(Json(PedidoCreadoResponse { pedido_uid, cliente_id }));
+        return Ok(StatusCode::CREATED);
     }
 
     // Normalizar teléfono: solo dígitos, últimos 10
@@ -64,11 +71,8 @@ pub async fn crear_pedido(
     if req.nombre.trim().is_empty() {
         return Err((StatusCode::BAD_REQUEST, "El nombre es requerido.".into()));
     }
-    if req.items.is_empty() {
-        return Err((StatusCode::BAD_REQUEST, "El carrito está vacío.".into()));
-    }
 
-    let (pedido_uid, cliente_id) = pedidos::crear(&state.pool, req.nombre.trim(), &tel, &req.items)
+    let pedido_uid = pedidos::crear(&state.pool, req.nombre.trim(), &tel, &req.items)
         .await
         .map_err(|e| {
             tracing::error!("Error creando pedido: {}", e);
@@ -76,5 +80,5 @@ pub async fn crear_pedido(
         })?;
 
     state.avisos.pedido_nuevo(&state.pool, &state.config.site_url, pedido_uid, "xplaya.com");
-    Ok(Json(PedidoCreadoResponse { pedido_uid, cliente_id }))
+    Ok(StatusCode::CREATED)
 }

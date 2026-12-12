@@ -4,6 +4,19 @@ Bitácora de cambios paso a paso. Las entradas más recientes van arriba.
 
 ---
 
+## Pedidos: la respuesta ya no trae identificadores (2026-12-12)
+
+`POST /pedidos` es público y reutiliza al cliente por su teléfono. Devolvía `cliente_id` y
+`pedido_uid`: con saber el número de alguien se llegaba a su monedero, directo o por el enlace de
+la cotización. El carrito nunca leyó esos datos.
+
+- `src/routes/carrito.rs` — `crear_pedido` responde `201` sin cuerpo, y `400` si alguna cantidad es
+  cero o negativa (como ya lo hacía `/tienda/pedido` en la app).
+- `src/db/pedidos.rs` — `crear` devuelve solo el uid del pedido, para el aviso a la papelería.
+- `src/models/pedido.rs` — se quita `PedidoCreadoResponse`.
+
+---
+
 ## Kiosko: API para mostrar un PDF desde el agente del POS (2026-12-10)
 
 `POST /kiosko/mostrar/pdf` recibe el PDF y lo pone en el kiosko, para que el agente del POS lo
