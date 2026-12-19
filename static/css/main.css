@@ -110,3 +110,24 @@
     .tabla-carrito tfoot th { padding: 0; border: 0; }
     .tabla-carrito tfoot th:last-child { display: none; }
 }
+
+/* Letrero de vacaciones (base.html, función de_vacaciones en main.rs) */
+.aviso-vacaciones {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: .6rem;
+    padding: .6rem 1rem;
+    background: #1B5E3B;
+    color: #fff;
+    font-size: .95rem;
+    text-align: center;
+    line-height: 1.35;
+}
+.aviso-vacaciones strong { color: #fff; }
+.aviso-vacaciones .gorrito {
+    flex: 0 0 auto;
+    width: 2.1rem;
+    height: auto;
+    transform: rotate(-12deg);
+}

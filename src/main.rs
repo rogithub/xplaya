@@ -92,6 +92,13 @@ async fn main() {
         });
     }
 
+    // Letrero de vacaciones en base.html: sale hasta el 3 de enero de 2027 (hora de Cancún); el lunes 4 abrimos y luego se apaga solo.
+    tmpl.add_function("de_vacaciones", || {
+        let cancun = chrono::FixedOffset::west_opt(5 * 3600).expect("UTC-5");
+        let hoy = chrono::Utc::now().with_timezone(&cancun).date_naive();
+        hoy <= chrono::NaiveDate::from_ymd_opt(2027, 1, 3).expect("fecha válida")
+    });
+
     // El kiosko se recarga solo cuando cambia (routes/kiosko.rs → /kiosko/qr).
     let version = huellas.version("templates");
     tracing::info!("versión de las páginas: {version}");

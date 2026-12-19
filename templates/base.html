@@ -201,6 +201,16 @@
     </script>
 </head>
 <body>
+    {% if de_vacaciones() %}
+    <div class="aviso-vacaciones no-print" role="status">
+        <svg class="gorrito" viewBox="0 0 64 56" aria-hidden="true">
+            <path d="M8 44 C14 20 30 4 46 8 C54 10 58 20 56 30 C52 22 44 20 38 24 C32 28 30 36 30 44 Z" fill="#D62828"/>
+            <rect x="4" y="40" width="34" height="11" rx="5.5" fill="#fff"/>
+            <circle cx="56" cy="32" r="6.5" fill="#fff"/>
+        </svg>
+        <span><strong>¡Felices fiestas!</strong> Estaremos de vacaciones: <strong>cerrado del 21 de diciembre al 3 de enero</strong>. Abrimos el lunes 4 de enero de 2027.</span>
+    </div>
+    {% endif %}
     <nav class="navbar is-white has-shadow" role="navigation" x-data="{ open: false }">
         <div class="container">
             <div class="navbar-brand">

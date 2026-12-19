@@ -4,6 +4,21 @@ Bitácora de cambios paso a paso. Las entradas más recientes van arriba.
 
 ---
 
+## Sitio: letrero de vacaciones de fin de año (2026-12-19)
+
+Franja verde arriba del menú, con gorrito de Navidad: cerrado del 21 de diciembre al 3 de enero,
+abrimos el lunes 4 de enero de 2027. Se apaga sola: no hay que desplegar otra vez para quitarla.
+
+- `src/main.rs` — función de template `de_vacaciones()`: verdadera hasta el 3 de enero de 2027, hora
+  de Cancún (UTC-5, como en `routes/imprimir.rs`).
+- `templates/base.html` — el letrero con el gorrito en SVG en línea, dentro de `{% if de_vacaciones() %}`.
+  Solo el sitio; la app (`templates/app/base.html`) no lo lleva.
+- `static/css/main.css` — `.aviso-vacaciones`.
+
+Para el próximo año: cambiar la fecha en `main.rs` y el texto en `base.html`.
+
+---
+
 ## App: copia de INE en una hoja carta (2026-12-12)
 
 Fotos → Copia de INE (`/fotos/ine`, con sesión): frente y vuelta con la cámara o de la galería, se
